@@ -1,0 +1,923 @@
+/* =====================================
+   GENERAL
+===================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 85px;
+}
+
+body {
+    background: #fffaf5;
+    color: #333;
+    line-height: 1.6;
+}
+
+button,
+input,
+select {
+    font: inherit;
+}
+
+
+/* =====================================
+   NAVBAR
+===================================== */
+
+header {
+    background: #ffffff;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+}
+
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 8%;
+}
+
+.logo {
+    font-size: 26px;
+    font-weight: bold;
+    color: #ff5722;
+}
+
+.nav-links {
+    display: flex;
+    list-style: none;
+    gap: 30px;
+}
+
+.nav-links a {
+    text-decoration: none;
+    color: #333;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+.nav-links a:hover {
+    color: #ff5722;
+}
+
+
+/* =====================================
+   HERO SECTION
+===================================== */
+
+.hero {
+    min-height: 500px;
+
+    background:
+        linear-gradient(
+            rgba(0,0,0,0.65),
+            rgba(0,0,0,0.65)
+        ),
+        url("https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1600&q=80");
+
+    background-size: cover;
+    background-position: center;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    text-align: center;
+    color: white;
+
+    padding: 60px 20px;
+}
+
+.hero-content {
+    max-width: 800px;
+}
+
+.hero h1 {
+    font-size: 48px;
+    line-height: 1.2;
+    margin-bottom: 22px;
+}
+
+.hero p {
+    font-size: 18px;
+    line-height: 1.8;
+    margin-bottom: 32px;
+}
+
+.hero-btn {
+    display: inline-block;
+    background: #ff5722;
+    color: white;
+
+    padding: 15px 32px;
+
+    text-decoration: none;
+    border-radius: 8px;
+
+    font-weight: bold;
+
+    transition: 0.3s;
+}
+
+.hero-btn:hover {
+    background: #e64a19;
+    transform: translateY(-3px);
+}
+
+
+/* =====================================
+   COMMON SECTIONS
+===================================== */
+
+.section {
+    padding: 75px 8%;
+    text-align: center;
+}
+
+.section h2 {
+    font-size: 34px;
+    margin-bottom: 18px;
+    color: #ff5722;
+}
+
+.section-description {
+    max-width: 850px;
+    margin: auto;
+
+    line-height: 1.9;
+    color: #666;
+
+    font-size: 16px;
+}
+
+
+/* =====================================
+   FEATURES / ALGORITHM CARDS
+===================================== */
+
+.features {
+    background: #fff1e8;
+}
+
+.feature-container {
+    display: grid;
+
+    grid-template-columns:
+        repeat(auto-fit, minmax(220px, 1fr));
+
+    gap: 25px;
+    margin-top: 45px;
+}
+
+.feature-card {
+    background: white;
+
+    padding: 32px 22px;
+
+    border-radius: 15px;
+
+    box-shadow: 0 5px 20px rgba(0,0,0,0.06);
+
+    border: 1px solid #f5e6dc;
+
+    transition: 0.3s;
+}
+
+.feature-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 12px 25px rgba(255,87,34,0.12);
+}
+
+.feature-icon {
+    font-size: 42px;
+    margin-bottom: 18px;
+}
+
+.feature-card h3 {
+    margin-bottom: 15px;
+    color: #ff5722;
+    font-size: 20px;
+}
+
+.feature-card p {
+    line-height: 1.7;
+    color: #666;
+    margin-bottom: 20px;
+}
+
+.feature-card span {
+    display: inline-block;
+
+    background: #fff0e8;
+    color: #ff5722;
+
+    padding: 8px 16px;
+
+    border-radius: 20px;
+
+    font-weight: bold;
+}
+
+
+/* =====================================
+   OPTIMIZER
+===================================== */
+
+.optimizer {
+    background: #ffffff;
+}
+
+.input-container {
+    max-width: 900px;
+    margin: 40px auto;
+
+    background: #fff7f1;
+
+    padding: 35px;
+
+    border-radius: 15px;
+
+    border: 1px solid #f1dfd2;
+
+    display: flex;
+    flex-wrap: wrap;
+
+    justify-content: center;
+    align-items: end;
+
+    gap: 22px;
+}
+
+.input-group {
+    display: flex;
+    flex-direction: column;
+
+    text-align: left;
+    gap: 10px;
+}
+
+.input-group label,
+.algorithm-selection label {
+    font-weight: bold;
+    color: #444;
+}
+
+.input-group input {
+    width: 230px;
+
+    padding: 13px;
+
+    border: 1px solid #ddd;
+    border-radius: 7px;
+
+    outline: none;
+
+    background: white;
+
+    transition: 0.3s;
+}
+
+.input-group input:focus {
+    border-color: #ff5722;
+    box-shadow: 0 0 5px rgba(255,87,34,0.2);
+}
+
+
+/* =====================================
+   BUTTONS
+===================================== */
+
+.primary-btn {
+    background: #ff5722;
+    color: white;
+
+    border: none;
+
+    padding: 14px 24px;
+
+    border-radius: 7px;
+
+    cursor: pointer;
+
+    font-weight: bold;
+    font-size: 14px;
+
+    transition: 0.3s;
+}
+
+.primary-btn:hover {
+    background: #e64a19;
+    transform: translateY(-2px);
+}
+
+.primary-btn:active {
+    transform: scale(0.97);
+}
+
+.optimize-btn {
+    padding: 15px 30px;
+}
+
+
+/* =====================================
+   ERROR MESSAGE
+===================================== */
+
+.error-message {
+    display: none;
+
+    max-width: 850px;
+    margin: 20px auto;
+
+    padding: 14px;
+
+    background: #ffe5e5;
+    color: #b71c1c;
+
+    border-radius: 8px;
+
+    font-weight: bold;
+}
+
+
+/* =====================================
+   DISTANCE MATRIX
+===================================== */
+
+.matrix-area {
+    max-width: 1050px;
+    margin: 40px auto;
+
+    overflow-x: auto;
+}
+
+.matrix-area h3 {
+    margin-bottom: 20px;
+    color: #444;
+}
+
+.distance-table {
+    width: 100%;
+
+    border-collapse: collapse;
+
+    min-width: 550px;
+
+    background: white;
+
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.distance-table th {
+    background: #ff5722;
+    color: white;
+
+    padding: 15px;
+}
+
+.distance-table td {
+    padding: 12px;
+    border: 1px solid #eee;
+}
+
+.distance-table input {
+    width: 80px;
+
+    padding: 10px;
+
+    text-align: center;
+
+    border: 1px solid #ddd;
+    border-radius: 6px;
+
+    outline: none;
+}
+
+.distance-table input:focus {
+    border-color: #ff5722;
+}
+
+.distance-table input:disabled {
+    background: #eee;
+    font-weight: bold;
+}
+
+.empty-message {
+    color: #888;
+    margin: 30px;
+}
+
+
+/* =====================================
+   ALGORITHM SELECTION
+===================================== */
+
+.algorithm-selection {
+    margin: 40px auto;
+
+    display: flex;
+
+    justify-content: center;
+    align-items: center;
+
+    flex-wrap: wrap;
+
+    gap: 20px;
+}
+
+.algorithm-selection select {
+    padding: 13px 20px;
+
+    border: 1px solid #ddd;
+    border-radius: 7px;
+
+    min-width: 240px;
+
+    background: white;
+
+    cursor: pointer;
+    outline: none;
+}
+
+.algorithm-selection select:focus {
+    border-color: #ff5722;
+}
+
+
+/* =====================================
+   ALGORITHM EXPLANATION
+===================================== */
+
+.explanation-section {
+    background: #fff1e8;
+}
+
+#algorithmExplanation {
+    max-width: 950px;
+
+    margin: 35px auto;
+
+    padding: 30px;
+
+    background: white;
+
+    border-radius: 14px;
+
+    box-shadow: 0 5px 18px rgba(0,0,0,0.06);
+
+    text-align: left;
+
+    line-height: 1.9;
+}
+
+#algorithmExplanation h3 {
+    color: #ff5722;
+    margin-bottom: 18px;
+}
+
+#algorithmExplanation p {
+    margin-bottom: 12px;
+}
+
+#algorithmExplanation ul,
+#algorithmExplanation ol {
+    padding-left: 25px;
+    margin: 15px 0;
+}
+
+#algorithmExplanation li {
+    margin-bottom: 9px;
+}
+
+
+/* =====================================
+   RESULTS
+===================================== */
+
+.results-section {
+    background: white;
+}
+
+#result {
+    margin-top: 40px;
+}
+
+#result h2 {
+    margin-bottom: 30px;
+}
+
+.comparison-container {
+    display: grid;
+
+    grid-template-columns:
+        repeat(auto-fit, minmax(250px, 1fr));
+
+    gap: 22px;
+
+    text-align: left;
+}
+
+.comparison-card {
+    background: #fffaf5;
+
+    padding: 27px;
+
+    border-radius: 14px;
+
+    border: 1px solid #f1dfd2;
+
+    box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+
+    transition: 0.3s;
+}
+
+.comparison-card:hover {
+    transform: translateY(-5px);
+}
+
+.comparison-card h3 {
+    color: #ff5722;
+    margin-bottom: 20px;
+}
+
+.comparison-card p {
+    margin-bottom: 14px;
+    line-height: 1.7;
+}
+
+.route-text {
+    color: #444;
+    overflow-wrap: anywhere;
+}
+
+.best-badge {
+    display: inline-block;
+
+    background: #d4edda;
+    color: #155724;
+
+    padding: 8px 14px;
+
+    border-radius: 20px;
+
+    font-size: 13px;
+    font-weight: bold;
+}
+
+
+/* =====================================
+   ROUTE VISUALIZATION
+===================================== */
+
+.route-section {
+    background: #fff7f1;
+}
+
+.route-container {
+    max-width: 1000px;
+
+    margin: 35px auto;
+
+    background: white;
+
+    padding: 25px;
+
+    border-radius: 15px;
+
+    box-shadow: 0 5px 20px rgba(0,0,0,0.06);
+
+    overflow: hidden;
+}
+
+#routeMap {
+    width: 100%;
+    min-height: 300px;
+    display: block;
+}
+
+
+/* =====================================
+   COMPARISON DASHBOARD
+===================================== */
+
+.comparison-section {
+    background: white;
+}
+
+#comparisonResults {
+    max-width: 1050px;
+
+    margin: 35px auto;
+
+    padding: 25px;
+
+    background: #fff7f1;
+
+    border-radius: 14px;
+
+    text-align: left;
+}
+
+#comparisonResults table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+#comparisonResults th {
+    background: #ff5722;
+    color: white;
+    padding: 14px;
+}
+
+#comparisonResults td {
+    padding: 14px;
+    border-bottom: 1px solid #eee;
+    text-align: center;
+}
+
+
+/* =====================================
+   CHARTS
+===================================== */
+
+.chart-container {
+    background: #fff7f1;
+
+    padding: 30px;
+
+    border-radius: 12px;
+
+    max-width: 950px;
+
+    margin: 30px auto;
+
+    text-align: left;
+}
+
+.chart-row {
+    margin-bottom: 25px;
+}
+
+.chart-row p {
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.chart-background {
+    width: 100%;
+    height: 35px;
+
+    background: #e8e8e8;
+
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.chart-bar {
+    height: 35px;
+
+    background: linear-gradient(
+        90deg,
+        #ff7043,
+        #ff5722
+    );
+
+    color: white;
+
+    display: flex;
+    align-items: center;
+
+    padding-left: 10px;
+
+    border-radius: 8px;
+
+    min-width: 65px;
+
+    white-space: nowrap;
+
+    font-size: 13px;
+    font-weight: bold;
+}
+
+
+/* =====================================
+   FOOTER
+===================================== */
+
+footer {
+    background: #292929;
+
+    color: white;
+
+    text-align: center;
+
+    padding: 28px;
+}
+
+
+/* =====================================
+   MOBILE RESPONSIVE
+===================================== */
+
+@media(max-width: 900px) {
+
+    .navbar {
+        padding: 18px 5%;
+    }
+
+    .nav-links {
+        gap: 18px;
+    }
+
+    .section {
+        padding: 60px 5%;
+    }
+
+}
+
+@media(max-width: 700px) {
+
+    .navbar {
+        flex-direction: column;
+        gap: 18px;
+    }
+
+    .nav-links {
+        gap: 14px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .nav-links a {
+        font-size: 14px;
+    }
+
+    .hero {
+        min-height: 420px;
+    }
+
+    .hero h1 {
+        font-size: 32px;
+    }
+
+    .hero p {
+        font-size: 16px;
+    }
+
+    .section h2 {
+        font-size: 27px;
+    }
+
+    .input-container {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 25px;
+    }
+
+    .input-group input {
+        width: 100%;
+    }
+
+    .algorithm-selection {
+        flex-direction: column;
+    }
+
+    .algorithm-selection select {
+        width: 100%;
+    }
+
+    .route-container {
+        padding: 10px;
+    }
+
+    #routeMap {
+        min-height: 220px;
+    }
+
+    #comparisonResults {
+        overflow-x: auto;
+    }
+
+}
+/* ======================================
+   ALGORITHM EXPLANATION
+====================================== */
+
+.algorithm-explanation-card {
+
+    background: white;
+
+    padding: 25px;
+
+    margin-top: 25px;
+
+    border-radius: 15px;
+
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+
+}
+
+
+.algorithm-explanation-card h3 {
+
+    color: #e76f00;
+
+    margin-bottom: 15px;
+
+}
+
+
+.algorithm-explanation-card h4 {
+
+    margin-top: 25px;
+
+    margin-bottom: 15px;
+
+    color: #333;
+
+}
+
+
+.algorithm-explanation-card p {
+
+    line-height: 1.7;
+
+    color: #555;
+
+}
+
+
+.algorithm-explanation-card ol {
+
+    padding-left: 25px;
+
+}
+
+
+.algorithm-explanation-card li {
+
+    padding: 8px 0;
+
+    line-height: 1.6;
+
+    color: #444;
+
+}
+
+
+.complexity-container {
+
+    display: flex;
+
+    gap: 20px;
+
+    flex-wrap: wrap;
+
+}
+
+
+.complexity-box {
+
+    flex: 1;
+
+    min-width: 180px;
+
+    background: #fff0df;
+
+    padding: 20px;
+
+    border-radius: 10px;
+
+    text-align: center;
+
+}
+
+
+.complexity-box strong {
+
+    color: #555;
+
+}
+
+
+.complexity-box p {
+
+    font-size: 22px;
+
+    font-weight: bold;
+
+    color: #e76f00;
+
+    margin-top: 10px;
+
+}
