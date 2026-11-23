@@ -27,6 +27,7 @@
                 <li><a href="#features">Algorithms</a></li>
                 <li><a href="#optimizer">Optimizer</a></li>
                 <li><a href="#results">Results</a></li>
+                <li><a href="#comparison">Comparison</a></li>
             </ul>
 
         </nav>
@@ -250,25 +251,15 @@
 
             <select id="algorithm">
 
-                <option value="brute">
-                    Brute Force
-                </option>
+                <option value="brute">Brute Force</option>
 
-                <option value="greedy">
-                    Greedy
-                </option>
+                <option value="greedy">Greedy</option>
 
-                <option value="dp">
-                    Dynamic Programming
-                </option>
+                <option value="dp">Dynamic Programming</option>
 
-                <option value="divide">
-                    Divide and Conquer
-                </option>
+                <option value="divide">Divide and Conquer</option>
 
-                <option value="all">
-                    Compare All Algorithms
-                </option>
+                <option value="all">Compare All Algorithms</option>
 
             </select>
 
@@ -282,7 +273,6 @@
             </button>
 
         </div>
-
 
     </section>
 
@@ -326,21 +316,75 @@
     </section>
 
 
-   
+    <!-- ALGORITHM PERFORMANCE COMPARISON -->
 
-
-    <!-- COMPARISON SECTION -->
-
-    <section class="section comparison-section" id="comparison">
+    <section class="section" id="comparison">
 
         <h2>Algorithm Performance Comparison</h2>
 
-        <div id="comparisonResults">
+        <p class="section-description">
+            Compare the four algorithms based on their approach,
+            efficiency and ability to find the shortest delivery route.
+        </p>
 
-            <p>
-                Optimize your delivery route to compare
-                algorithm performance.
-            </p>
+        <div class="comparison-container">
+
+            <div class="result-card">
+
+                <h3>Brute Force</h3>
+
+                <p>
+                    Checks all possible routes to find
+                    the optimal delivery solution.
+                </p>
+
+                <strong>Time Complexity: O(n!)</strong>
+
+            </div>
+
+
+            <div class="result-card">
+
+                <h3>Greedy</h3>
+
+                <p>
+                    Selects the nearest unvisited customer
+                    at each step. It does not always guarantee
+                    the shortest route.
+                </p>
+
+                <strong>Time Complexity: O(n²)</strong>
+
+            </div>
+
+
+            <div class="result-card">
+
+                <h3>Dynamic Programming</h3>
+
+                <p>
+                    Uses stored subproblem results to find
+                    the optimal delivery route.
+                </p>
+
+                <strong>Time Complexity: O(n² × 2ⁿ)</strong>
+
+            </div>
+
+
+            <div class="result-card">
+
+                <h3>Divide and Conquer</h3>
+
+                <p>
+                    Divides customers into smaller groups
+                    and combines their routes using a heuristic.
+                    It does not guarantee an optimal solution.
+                </p>
+
+                <strong>Time Complexity: O(n log n)</strong>
+
+            </div>
 
         </div>
 
