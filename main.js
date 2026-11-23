@@ -699,8 +699,6 @@ function displayResults(results) {
 
     let html = `
 
-        <h2>Delivery Optimization Results</h2>
-
         <div class="comparison-container">
 
     `;
