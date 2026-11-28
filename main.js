@@ -1,26 +1,31 @@
+
 // ======================================
 // GENERATE DISTANCE MATRIX
 // ======================================
 
 function generateInputs() {
 
-    const count = parseInt(
-        document.getElementById("customerCount").value
-    );
+    const countInput = document.getElementById("customerCount");
+    const count = Number(countInput.value);
 
-    if (isNaN(count) || count < 2 || count > 9) {
+    // Validate customer count
 
-        alert("Enter between 2 and 9 customers.");
+    if (
+        countInput.value.trim() === "" ||
+        !Number.isInteger(count) ||
+        count < 2 ||
+        count > 9
+    ) {
+
+        alert("Please enter a whole number between 2 and 9.");
 
         return;
 
     }
 
-
     const restaurantName =
         document.getElementById("restaurantName").value.trim()
         || "Restaurant";
-
 
     let names = [restaurantName];
 
@@ -31,7 +36,6 @@ function generateInputs() {
         );
 
     }
-
 
     let html = `
 
@@ -50,23 +54,19 @@ function generateInputs() {
 
     `;
 
-
     names.forEach(name => {
 
         html += `<th>${escapeHTML(name)}</th>`;
 
     });
 
-
     html += `</tr>`;
-
 
     for (let i = 0; i <= count; i++) {
 
         html += `<tr>`;
 
         html += `<th>${escapeHTML(names[i])}</th>`;
-
 
         for (let j = 0; j <= count; j++) {
 
@@ -100,6 +100,7 @@ function generateInputs() {
                             min="0"
                             step="any"
                             placeholder="KM"
+                            required
                         >
 
                     </td>
@@ -114,16 +115,21 @@ function generateInputs() {
 
     }
 
-
     html += `</table>`;
-
 
     document.getElementById("matrixArea").innerHTML = html;
 
     document.getElementById("result").innerHTML = "";
 
-    document.getElementById("routeVisualization").innerHTML =
-        "<p>Run an algorithm to view the delivery route.</p>";
+    const visualization =
+        document.getElementById("routeVisualization");
+
+    if (visualization) {
+
+        visualization.innerHTML =
+            "<p>Run an algorithm to view the delivery route.</p>";
+
+    }
 
 }
 
@@ -161,7 +167,6 @@ function getDistanceMatrix(count) {
 
     let matrix = [];
 
-
     for (let i = 0; i <= count; i++) {
 
         matrix[i] = [];
@@ -183,23 +188,20 @@ function getDistanceMatrix(count) {
                 if (!input || input.value.trim() === "") {
 
                     throw new Error(
-                        "Please enter all distances."
+                        "Please enter all distances in the matrix."
                     );
 
                 }
 
-
                 const value = Number(input.value);
-
 
                 if (!Number.isFinite(value) || value < 0) {
 
                     throw new Error(
-                        "Enter valid non-negative distances."
+                        "Distances must be valid non-negative numbers."
                     );
 
                 }
-
 
                 matrix[i][j] = value;
 
@@ -208,7 +210,6 @@ function getDistanceMatrix(count) {
         }
 
     }
-
 
     // Check symmetric distances
 
@@ -223,7 +224,7 @@ function getDistanceMatrix(count) {
             ) {
 
                 throw new Error(
-                    "Distances must be equal in both directions."
+                    "Distance from one location to another must equal the reverse distance."
                 );
 
             }
@@ -231,7 +232,6 @@ function getDistanceMatrix(count) {
         }
 
     }
-
 
     return matrix;
 
@@ -248,7 +248,6 @@ function getRouteNames(route) {
         document.getElementById("restaurantName").value.trim()
         || "Restaurant";
 
-
     return route.map(index => {
 
         if (index === 0) {
@@ -262,6 +261,7 @@ function getRouteNames(route) {
     });
 
 }
+
 
 // ======================================
 // ALGORITHM EXPLANATIONS
@@ -407,7 +407,6 @@ function displayAlgorithmExplanation(algorithm) {
 
     if (!container) return;
 
-
     // Display all algorithms
 
     if (algorithm === "all") {
@@ -428,9 +427,7 @@ function displayAlgorithmExplanation(algorithm) {
 
     }
 
-
     const details = algorithmDetails[algorithm];
-
 
     if (!details) {
 
@@ -440,7 +437,6 @@ function displayAlgorithmExplanation(algorithm) {
         return;
 
     }
-
 
     container.innerHTML = createExplanationCard(details);
 
@@ -454,7 +450,6 @@ function displayAlgorithmExplanation(algorithm) {
 function createExplanationCard(details) {
 
     let stepsHTML = "";
-
 
     details.steps.forEach((step, index) => {
 
@@ -471,7 +466,6 @@ function createExplanationCard(details) {
         `;
 
     });
-
 
     return `
 
@@ -491,7 +485,6 @@ function createExplanationCard(details) {
 
             </ol>
 
-
             <h4>Complexity Analysis</h4>
 
             <div class="complexity-container">
@@ -503,7 +496,6 @@ function createExplanationCard(details) {
                     <p>${details.time}</p>
 
                 </div>
-
 
                 <div class="complexity-box">
 
@@ -538,7 +530,6 @@ document.addEventListener("DOMContentLoaded", function() {
             algorithmSelect.value
         );
 
-
         algorithmSelect.addEventListener("change", function() {
 
             displayAlgorithmExplanation(
@@ -550,6 +541,8 @@ document.addEventListener("DOMContentLoaded", function() {
     }
 
 });
+
+
 // ======================================
 // OPTIMIZE ROUTE
 // ======================================
@@ -558,12 +551,17 @@ function optimizeRoute() {
 
     try {
 
-        const count = parseInt(
-            document.getElementById("customerCount").value
-        );
+        const countInput =
+            document.getElementById("customerCount");
 
+        const count = Number(countInput.value);
 
-        if (isNaN(count) || count < 2 || count > 9) {
+        if (
+            countInput.value.trim() === "" ||
+            !Number.isInteger(count) ||
+            count < 2 ||
+            count > 9
+        ) {
 
             throw new Error(
                 "Generate a matrix for 2 to 9 customers first."
@@ -571,14 +569,14 @@ function optimizeRoute() {
 
         }
 
-
         const matrix = getDistanceMatrix(count);
 
+        const algorithmSelect =
+            document.getElementById("algorithm");
 
-        const selectedAlgorithm =
-            document.getElementById("algorithm").value;
-            displayAlgorithmExplanation(selectedAlgorithm);
+        const selectedAlgorithm = algorithmSelect.value;
 
+        displayAlgorithmExplanation(selectedAlgorithm);
 
         let results = [];
 
@@ -671,7 +669,15 @@ function optimizeRoute() {
         }
 
 
-        displayResults(results);
+        if (results.length === 0) {
+
+            throw new Error(
+                "Please select a valid algorithm."
+            );
+
+        }
+
+        displayResults(results, matrix);
 
     }
 
@@ -687,12 +693,15 @@ function optimizeRoute() {
 // ======================================
 // DISPLAY RESULTS
 // ======================================
-function displayResults(results) {
+
+function displayResults(results, matrix) {
 
     // Check whether all four algorithms are being compared
+
     const comparingAll = results.length === 4;
 
     // Find minimum distance
+
     const bestDistance = Math.min(
         ...results.map(item => item.result.distance)
     );
@@ -759,9 +768,23 @@ function displayResults(results) {
 
     });
 
-    html += `
+        html += `</div>`;
 
-        </div>
+    // ======================================
+    // INTERMEDIATE RESULTS
+    // ======================================
+
+    results.forEach(item => {
+
+        if (item.result.steps && item.result.steps.length > 0) {
+
+            html += createIntermediateResultsHTML(item);
+
+        }
+
+    });
+
+    html += `
 
         <h2 style="margin-top:50px;">
             Algorithm Distance Comparison
@@ -876,7 +899,8 @@ function displayResults(results) {
 
     drawRouteVisualization(
         bestItem.result.route,
-        labels
+        labels,
+        matrix
     );
 
 }
@@ -886,38 +910,34 @@ function displayResults(results) {
 // DELIVERY ROUTE VISUALIZATION
 // ======================================
 
-function drawRouteVisualization(route, labels) {
+function drawRouteVisualization(route, labels, matrix) {
 
-    const container = document.getElementById(
-        "routeVisualization"
-    );
+    const container = document.getElementById("routeVisualization");
 
     if (!container || !route || route.length < 2) {
         return;
     }
 
-
-    const width = 800;
-
-    const height = 350;
+    const width = 850;
+    const height = 400;
 
     const centerX = width / 2;
-
     const centerY = height / 2;
 
-    const radiusX = 300;
+    const radiusX = 310;
+    const radiusY = 140;
 
-    const radiusY = 110;
-
-
-    // Remove the repeated final restaurant node
-    // because it is the return journey.
-
+    // Remove repeated restaurant at the end
     const uniqueRoute = route.slice(0, -1);
 
+    // Correctly map each location to its name
+    const nameByNode = {};
 
-    // Calculate node positions
+    route.forEach((node, index) => {
+        nameByNode[node] = labels[index];
+    });
 
+    // Calculate positions
     const points = uniqueRoute.map((node, index) => {
 
         const angle =
@@ -925,19 +945,13 @@ function drawRouteVisualization(route, labels) {
             - Math.PI / 2;
 
         return {
-
             x: centerX + radiusX * Math.cos(angle),
-
             y: centerY + radiusY * Math.sin(angle),
-
-            name: labels[node],
-
-            node: node
-
+            node: node,
+            name: nameByNode[node]
         };
 
     });
-
 
     let svg = `
 
@@ -965,103 +979,114 @@ function drawRouteVisualization(route, labels) {
 
     `;
 
-
-    // Draw arrows between locations,
-    // including the return to the restaurant.
-
+    // Draw directional arrows and distance labels
     for (let i = 0; i < points.length; i++) {
 
         const start = points[i];
 
         const end = points[(i + 1) % points.length];
 
+        const dx = end.x - start.x;
+        const dy = end.y - start.y;
+
+        const length = Math.sqrt(dx * dx + dy * dy);
+
+        // Keep arrows outside the location circles
+        const offset = 30;
+
+        const x1 = start.x + (dx / length) * offset;
+        const y1 = start.y + (dy / length) * offset;
+
+        const x2 = end.x - (dx / length) * offset;
+        const y2 = end.y - (dy / length) * offset;
+
+        // Distance between locations
+        const distance = matrix[start.node][end.node];
+
+        // Position distance label near the middle
+        const midX = (start.x + end.x) / 2;
+        const midY = (start.y + end.y) / 2;
+
+        const perpendicularX = -dy / length;
+        const perpendicularY = dx / length;
+
+        const labelX = midX + perpendicularX * 20;
+        const labelY = midY + perpendicularY * 20;
 
         svg += `
 
             <line
-
-                x1="${start.x}"
-                y1="${start.y}"
-
-                x2="${end.x}"
-                y2="${end.y}"
-
+                x1="${x1}"
+                y1="${y1}"
+                x2="${x2}"
+                y2="${y2}"
                 stroke="#e76f00"
-
                 stroke-width="3"
-
                 marker-end="url(#routeArrow)"
-
             />
+
+            <rect
+                x="${labelX - 32}"
+                y="${labelY - 13}"
+                width="64"
+                height="25"
+                rx="8"
+                fill="#fff0df"
+            />
+
+            <text
+                x="${labelX}"
+                y="${labelY + 5}"
+                text-anchor="middle"
+                font-size="13"
+                font-weight="bold"
+                fill="#c65a00">
+
+                ${distance.toFixed(2)} KM
+
+            </text>
 
         `;
 
     }
 
-
-    // Draw location circles and labels
-
-    points.forEach((point, index) => {
+    // Draw restaurant and customer locations
+    points.forEach(point => {
 
         const isRestaurant = point.node === 0;
-
-        const safeName = escapeHTML(point.name);
-
 
         svg += `
 
             <circle
-
                 cx="${point.x}"
                 cy="${point.y}"
-
-                r="24"
-
+                r="27"
                 fill="${isRestaurant ? "#e76f00" : "#fff0df"}"
-
                 stroke="#e76f00"
-
                 stroke-width="3"
-
             />
 
-
             <text
-
                 x="${point.x}"
                 y="${point.y + 5}"
-
                 text-anchor="middle"
-
-                font-size="13"
-
+                font-size="14"
                 font-weight="bold"
-
-                fill="${isRestaurant ? "white" : "#333"}"
-
-            >
+                fill="${isRestaurant ? "white" : "#333"}">
 
                 ${isRestaurant ? "R" : "C" + point.node}
 
             </text>
 
-
             <text
-
                 x="${point.x}"
-                y="${point.y + 43}"
-
+                y="${point.y + 47}"
                 text-anchor="middle"
-
-                font-size="13"
-
+                font-size="14"
                 font-weight="bold"
+                fill="#333">
 
-                fill="#333"
-
-            >
-
-                ${safeName}
+                ${escapeHTML(point.name)}
 
             </text>
 
@@ -1069,10 +1094,254 @@ function drawRouteVisualization(route, labels) {
 
     });
 
-
     svg += `</svg>`;
 
-
     container.innerHTML = svg;
+
+}
+// ======================================
+// DISPLAY INTERMEDIATE RESULTS
+// ======================================
+
+function createIntermediateResultsHTML(item) {
+
+    const result = item.result;
+    const steps = result.steps || [];
+
+    let html = `
+
+        <div class="intermediate-results">
+
+            <h2>Intermediate Results - ${escapeHTML(item.name)}</h2>
+
+            <p>
+                The following table shows the intermediate calculations
+                and their results.
+            </p>
+
+            <div class="table-responsive">
+
+                <table class="complexity-table">
+
+                    <thead>
+                        <tr>
+                            <th>Step</th>
+                            <th>Delivery Route</th>
+                            <th>Calculation</th>
+                            <th>Distance (KM)</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+    `;
+
+    const displayLimit = 100;
+
+    steps.slice(0, displayLimit).forEach((step, index) => {
+
+        const routeNames = getRouteNames(step.route);
+
+        let status = step.status || "Step Completed";
+
+        if (step.isNewBest === true) {
+            status = "New Best Route 🏆";
+        }
+
+        html += `
+
+            <tr>
+
+                <td>${index + 1}</td>
+
+                <td>
+                    ${routeNames.map(escapeHTML).join(" → ")}
+                </td>
+
+                <td>
+                    ${step.calculation
+                        ? escapeHTML(String(step.calculation))
+                        : "—"}
+                </td>
+
+                <td>
+                    ${step.distance.toFixed(2)} KM
+                </td>
+
+                <td>
+                    <span class="yes">
+                        ${escapeHTML(status)}
+                    </span>
+                </td>
+
+            </tr>
+
+        `;
+
+    });
+
+    html += `
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+    `;
+
+    if (steps.length > displayLimit) {
+
+        html += `
+
+            <p>
+                Showing the first ${displayLimit} steps
+                out of ${steps.length} total steps.
+            </p>
+
+        `;
+
+    }
+
+    // ======================================
+    // DYNAMIC PROGRAMMING TABLE
+    // ======================================
+
+    if (result.dpTable && result.dpTable.length > 0) {
+
+        html += `
+
+            <h2>Dynamic Programming - DP Table</h2>
+
+            <p>
+                The table shows the minimum cost calculated
+                for each subset of customers and current customer.
+            </p>
+
+            <div class="table-responsive">
+
+                <table class="complexity-table">
+
+                    <thead>
+                        <tr>
+                            <th>Subset</th>
+                            <th>Current Customer</th>
+                            <th>Previous Customer</th>
+                            <th>Calculation</th>
+                            <th>Minimum Cost (KM)</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+        `;
+
+        result.dpTable.forEach(row => {
+
+            const currentName =
+                getRouteNames([row.current])[0];
+
+            const previousName =
+                typeof row.previous === "number"
+                    ? getRouteNames([row.previous])[0]
+                    : row.previous;
+
+            html += `
+
+                <tr>
+
+                    <td>${escapeHTML(row.subset)}</td>
+
+                    <td>${escapeHTML(currentName)}</td>
+
+                    <td>${escapeHTML(String(previousName))}</td>
+
+                    <td>
+                        ${escapeHTML(row.chosenCalculation || row.calculation)}
+                    </td>
+
+                    <td>${row.cost.toFixed(2)} KM</td>
+
+                </tr>
+
+            `;
+
+        });
+
+        html += `
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        `;
+
+    }
+
+    // ======================================
+    // FINAL DP CALCULATIONS
+    // ======================================
+
+    if (result.finalCalculations &&
+        result.finalCalculations.length > 0) {
+
+        html += `
+
+            <h2>Final Minimum Cost Calculation</h2>
+
+            <div class="table-responsive">
+
+                <table class="complexity-table">
+
+                    <thead>
+                        <tr>
+                            <th>Last Customer</th>
+                            <th>Calculation</th>
+                            <th>Total Distance</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+        `;
+
+        result.finalCalculations.forEach(row => {
+
+            const customerName =
+                getRouteNames([row.lastNode])[0];
+
+            html += `
+
+                <tr>
+
+                    <td>${escapeHTML(customerName)}</td>
+
+                    <td>${escapeHTML(row.calculation)}</td>
+
+                    <td>${row.distance.toFixed(2)} KM</td>
+
+                </tr>
+
+            `;
+
+        });
+
+        html += `
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        `;
+
+    }
+
+    html += `</div>`;
+
+    return html;
 
 }

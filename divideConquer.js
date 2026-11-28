@@ -1,22 +1,47 @@
+
 // ======================================
 // DIVIDE AND CONQUER HEURISTIC
+// With Detailed Calculations
 // ======================================
 
 function divideConquer(matrix) {
 
     const startTime = performance.now();
 
+    let steps = [];
+
+    // Calculate the distance of a route
+    function calculateCost(route) {
+
+        let cost = 0;
+        let calculations = [];
+
+        for (let i = 0; i < route.length - 1; i++) {
+
+            const distance = matrix[route[i]][route[i + 1]];
+
+            calculations.push(distance);
+
+            cost += distance;
+        }
+
+        return {
+            cost: cost,
+            calculation: calculations.join(" + ")
+        };
+    }
 
     // Find the route for a group of customers
-
     function solveGroup(nodes) {
 
+        // Base case
         if (nodes.length <= 1) {
             return nodes;
         }
 
-
-        // Divide into two groups
+        // ======================================
+        // DIVIDE
+        // ======================================
 
         const middle = Math.floor(nodes.length / 2);
 
@@ -24,15 +49,30 @@ function divideConquer(matrix) {
 
         const right = nodes.slice(middle);
 
+        steps.push({
 
-        // Recursively solve both groups
+            route: [...nodes],
+
+            distance: 0,
+
+            calculation:
+                `Left group: ${left.join(", ")} | Right group: ${right.join(", ")}`,
+
+            status: "Group Divided"
+
+        });
+
+        // ======================================
+        // RECURSIVE SOLUTION
+        // ======================================
 
         const leftRoute = solveGroup(left);
 
         const rightRoute = solveGroup(right);
 
-
-        // Compare possible orientations
+        // ======================================
+        // GENERATE FOUR COMBINATIONS
+        // ======================================
 
         const candidates = [
 
@@ -46,39 +86,88 @@ function divideConquer(matrix) {
 
         ];
 
+        let candidateResults = [];
 
         let bestRoute = candidates[0];
 
         let bestCost = Infinity;
 
+        let bestIndex = 0;
 
-        for (const candidate of candidates) {
+        // ======================================
+        // CALCULATE EACH COMBINATION
+        // ======================================
 
-            let cost = 0;
+        for (let i = 0; i < candidates.length; i++) {
 
-            for (let i = 0; i < candidate.length - 1; i++) {
+            const candidate = candidates[i];
 
-                cost += matrix[candidate[i]][candidate[i + 1]];
+            const result = calculateCost(candidate);
 
-            }
+            candidateResults.push({
 
-            if (cost < bestCost) {
+                route: [...candidate],
 
-                bestCost = cost;
+                distance: result.cost,
 
-                bestRoute = candidate;
+                calculation: result.calculation,
+
+                status: "Combination Checked"
+
+            });
+
+            if (result.cost < bestCost) {
+
+                bestCost = result.cost;
+
+                bestRoute = [...candidate];
+
+                bestIndex = i;
 
             }
 
         }
 
+        // ======================================
+        // STORE COMBINATION RESULTS
+        // ======================================
+
+        candidateResults.forEach((result, index) => {
+
+            if (index === bestIndex) {
+
+                result.status = "Best Combination Selected";
+
+            } else {
+
+                result.status = "Combination Checked";
+
+            }
+
+            steps.push(result);
+
+        });
+
+        // Store best combined subroute
+        steps.push({
+
+            route: [...bestRoute],
+
+            distance: bestCost,
+
+            calculation:
+                `${calculateCost(bestRoute).calculation} = ${bestCost}`,
+
+            status: "Subroute Combined"
+
+        });
 
         return bestRoute;
-
     }
 
-
-    // Customer nodes start from index 1
+    // ======================================
+    // CUSTOMER NODES
+    // ======================================
 
     const customers = [];
 
@@ -88,26 +177,36 @@ function divideConquer(matrix) {
 
     }
 
+    // ======================================
+    // DIVIDE AND COMBINE
+    // ======================================
 
     const customerRoute = solveGroup(customers);
 
-
     const route = [0, ...customerRoute, 0];
 
+    // ======================================
+    // FINAL DELIVERY DISTANCE
+    // ======================================
 
-    // Calculate total distance
+    const finalResult = calculateCost(route);
 
-    let totalDistance = 0;
+    const totalDistance = finalResult.cost;
 
-    for (let i = 0; i < route.length - 1; i++) {
+    steps.push({
 
-        totalDistance += matrix[route[i]][route[i + 1]];
+        route: [...route],
 
-    }
+        distance: totalDistance,
 
+        calculation:
+            `${finalResult.calculation} = ${totalDistance}`,
+
+        status: "Final Route Completed"
+
+    });
 
     const endTime = performance.now();
-
 
     return {
 
@@ -115,7 +214,13 @@ function divideConquer(matrix) {
 
         distance: totalDistance,
 
-        time: endTime - startTime
+        time: endTime - startTime,
+
+        timeComplexity: "O(n log n)",
+
+        spaceComplexity: "O(n log n)",
+
+        steps: steps
 
     };
 

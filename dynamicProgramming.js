@@ -1,5 +1,7 @@
+
 // ======================================
 // DYNAMIC PROGRAMMING - HELD KARP
+// With DP Table and Detailed Calculations
 // ======================================
 
 function dynamicProgramming(matrix) {
@@ -11,16 +13,45 @@ function dynamicProgramming(matrix) {
     const dp = new Map();
     const parent = new Map();
 
-    // Base cases
+    let steps = [];
+    let dpTable = [];
+
+    // ======================================
+    // BASE CASES
+    // ======================================
+
     for (let i = 1; i < n; i++) {
 
         const mask = 1 << (i - 1);
         const key = mask + "," + i;
 
-        dp.set(key, matrix[0][i]);
+        const cost = matrix[0][i];
+
+        dp.set(key, cost);
+
+        const calculation = `${cost}`;
+
+        steps.push({
+            route: [0, i],
+            distance: cost,
+            calculation: calculation,
+            status: "Base Case"
+        });
+
+        dpTable.push({
+            subset: `{${i}}`,
+            current: i,
+            previous: "Restaurant",
+            calculation: calculation,
+            cost: cost,
+            status: "Base Case"
+        });
     }
 
-    // Calculate minimum costs
+    // ======================================
+    // CALCULATE DP STATES
+    // ======================================
+
     for (let mask = 1; mask < (1 << (n - 1)); mask++) {
 
         for (let current = 1; current < n; current++) {
@@ -39,7 +70,9 @@ function dynamicProgramming(matrix) {
 
             let bestCost = Infinity;
             let bestPrevious = -1;
+            let calculationParts = [];
 
+            // Try all possible previous customers
             for (let previous = 1; previous < n; previous++) {
 
                 const previousBit = 1 << (previous - 1);
@@ -55,6 +88,10 @@ function dynamicProgramming(matrix) {
                 const newCost =
                     previousCost + matrix[previous][current];
 
+                calculationParts.push(
+                    `${previousCost} + ${matrix[previous][current]} = ${newCost}`
+                );
+
                 if (newCost < bestCost) {
 
                     bestCost = newCost;
@@ -66,14 +103,93 @@ function dynamicProgramming(matrix) {
 
             dp.set(key, bestCost);
             parent.set(key, bestPrevious);
+
+            // ======================================
+            // RECONSTRUCT PARTIAL ROUTE
+            // ======================================
+
+            let partialRoute = [];
+
+            let tempMask = mask;
+            let tempCurrent = current;
+
+            while (tempCurrent !== -1) {
+
+                partialRoute.push(tempCurrent);
+
+                const tempKey = tempMask + "," + tempCurrent;
+
+                const previous = parent.has(tempKey)
+                    ? parent.get(tempKey)
+                    : -1;
+
+                tempMask ^= 1 << (tempCurrent - 1);
+
+                tempCurrent = previous;
+            }
+
+            partialRoute.reverse();
+            partialRoute.unshift(0);
+
+            // ======================================
+            // STORE DP TABLE ROW
+            // ======================================
+
+            const subset = [];
+
+            for (let i = 1; i < n; i++) {
+
+                if (mask & (1 << (i - 1))) {
+                    subset.push(i);
+                }
+            }
+
+            const chosenCalculation =
+                `${dp.get((mask ^ currentBit) + "," + bestPrevious)} + ${matrix[bestPrevious][current]} = ${bestCost}`;
+
+            dpTable.push({
+
+                subset: `{${subset.join(", ")}}`,
+
+                current: current,
+
+                previous: bestPrevious,
+
+                calculation: calculationParts.join(" | "),
+
+                chosenCalculation: chosenCalculation,
+
+                cost: bestCost,
+
+                status: "State Calculated"
+
+            });
+
+            // Store intermediate result
+            steps.push({
+
+                route: partialRoute,
+
+                distance: bestCost,
+
+                calculation: chosenCalculation,
+
+                status: "State Calculated"
+
+            });
         }
     }
 
-    // Find final minimum route cost
+    // ======================================
+    // FIND FINAL MINIMUM ROUTE COST
+    // ======================================
+
     const fullMask = (1 << (n - 1)) - 1;
 
     let bestDistance = Infinity;
     let lastNode = -1;
+
+    let finalCalculations = [];
 
     for (let i = 1; i < n; i++) {
 
@@ -82,6 +198,12 @@ function dynamicProgramming(matrix) {
         const totalCost =
             dp.get(key) + matrix[i][0];
 
+        finalCalculations.push({
+            lastNode: i,
+            calculation: `${dp.get(key)} + ${matrix[i][0]} = ${totalCost}`,
+            distance: totalCost
+        });
+
         if (totalCost < bestDistance) {
 
             bestDistance = totalCost;
@@ -89,7 +211,10 @@ function dynamicProgramming(matrix) {
         }
     }
 
-    // Reconstruct the route
+    // ======================================
+    // RECONSTRUCT FINAL OPTIMAL ROUTE
+    // ======================================
+
     let route = [];
 
     let mask = fullMask;
@@ -115,16 +240,46 @@ function dynamicProgramming(matrix) {
     route.unshift(0);
     route.push(0);
 
+    // ======================================
+    // FINAL ROUTE CALCULATION
+    // ======================================
+
+    const finalCalculation = route
+        .slice(0, -1)
+        .map((node, index) => matrix[node][route[index + 1]])
+        .join(" + ");
+
+    steps.push({
+
+        route: [...route],
+
+        distance: bestDistance,
+
+        calculation: `${finalCalculation} = ${bestDistance}`,
+
+        status: "Optimal Route 🏆"
+
+    });
+
     const endTime = performance.now();
 
     return {
 
         route: route,
+
         distance: bestDistance,
+
         time: endTime - startTime,
 
         timeComplexity: "O(n² × 2ⁿ)",
-        spaceComplexity: "O(n × 2ⁿ)"
+
+        spaceComplexity: "O(n × 2ⁿ)",
+
+        steps: steps,
+
+        dpTable: dpTable,
+
+        finalCalculations: finalCalculations
 
     };
 }

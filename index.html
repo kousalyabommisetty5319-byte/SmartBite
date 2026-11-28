@@ -315,81 +315,136 @@
 
     </section>
 
+<!-- ROUTE VISUALIZATION -->
+
+<div class="route-visualization-section">
+
+    <h3>Delivery Route Visualization</h3>
+
+    <p>
+        Visual representation of the optimized delivery route.
+    </p>
+
+    <div id="routeVisualization"></div>
+
+</div>
 
     <!-- ALGORITHM PERFORMANCE COMPARISON -->
 
-    <section class="section" id="comparison">
+<section class="section comparison-section" id="comparison">
 
-        <h2>Algorithm Performance Comparison</h2>
+    <h2>Algorithm Performance Comparison</h2>
 
-        <p class="section-description">
-            Compare the four algorithms based on their approach,
-            efficiency and ability to find the shortest delivery route.
-        </p>
+    <p class="section-description">
+        Compare the four algorithms based on their approach,
+        efficiency, complexity and ability to find the shortest route.
+    </p>
 
-        <div class="comparison-container">
+    <!-- ALGORITHM CARDS -->
 
-            <div class="result-card">
+    <div class="comparison-grid">
 
-                <h3>Brute Force</h3>
-
-                <p>
-                    Checks all possible routes to find
-                    the optimal delivery solution.
-                </p>
-
-                <strong>Time Complexity: O(n!)</strong>
-
-            </div>
-
-
-            <div class="result-card">
-
-                <h3>Greedy</h3>
-
-                <p>
-                    Selects the nearest unvisited customer
-                    at each step. It does not always guarantee
-                    the shortest route.
-                </p>
-
-                <strong>Time Complexity: O(n²)</strong>
-
-            </div>
-
-
-            <div class="result-card">
-
-                <h3>Dynamic Programming</h3>
-
-                <p>
-                    Uses stored subproblem results to find
-                    the optimal delivery route.
-                </p>
-
-                <strong>Time Complexity: O(n² × 2ⁿ)</strong>
-
-            </div>
-
-
-            <div class="result-card">
-
-                <h3>Divide and Conquer</h3>
-
-                <p>
-                    Divides customers into smaller groups
-                    and combines their routes using a heuristic.
-                    It does not guarantee an optimal solution.
-                </p>
-
-                <strong>Time Complexity: O(n log n)</strong>
-
-            </div>
-
+        <div class="comparison-card">
+            <div class="comparison-icon">🔍</div>
+            <h3>Brute Force</h3>
+            <p>
+                Examines every possible delivery route and
+                selects the route with minimum distance.
+            </p>
+            <span class="complexity">O(n!)</span>
+            <span class="optimal-badge">Optimal Solution</span>
         </div>
 
-    </section>
+        <div class="comparison-card">
+            <div class="comparison-icon">⚡</div>
+            <h3>Greedy</h3>
+            <p>
+                Selects the nearest unvisited customer at
+                every step to build a delivery route.
+            </p>
+            <span class="complexity">O(n²)</span>
+            <span class="heuristic-badge">Not Guaranteed Optimal</span>
+        </div>
 
+        <div class="comparison-card">
+            <div class="comparison-icon">🧠</div>
+            <h3>Dynamic Programming</h3>
+            <p>
+                Stores previously calculated results to
+                avoid repeated calculations and find an optimal route.
+            </p>
+            <span class="complexity">O(n² × 2ⁿ)</span>
+            <span class="optimal-badge">Optimal Solution</span>
+        </div>
+
+        <div class="comparison-card">
+            <div class="comparison-icon">📊</div>
+            <h3>Divide and Conquer</h3>
+            <p>
+                Divides customers into smaller groups and
+                combines their routes using a heuristic.
+            </p>
+            <span class="complexity">O(n log n)</span>
+            <span class="heuristic-badge">Not Guaranteed Optimal</span>
+        </div>
+
+    </div>
+
+
+    <!-- COMPLEXITY COMPARISON TABLE -->
+
+    <div class="complexity-table-container">
+
+        <h3>Complexity Analysis</h3>
+
+        <table class="complexity-table">
+
+            <thead>
+                <tr>
+                    <th>Algorithm</th>
+                    <th>Time Complexity</th>
+                    <th>Space Complexity</th>
+                    <th>Optimal Solution</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <tr>
+                    <td>Brute Force</td>
+                    <td>O(n!)</td>
+                    <td>O(n)</td>
+                    <td><span class="yes">Yes</span></td>
+                </tr>
+
+                <tr>
+                    <td>Greedy</td>
+                    <td>O(n²)</td>
+                    <td>O(n)</td>
+                    <td><span class="no">No</span></td>
+                </tr>
+
+                <tr>
+                    <td>Dynamic Programming</td>
+                    <td>O(n² × 2ⁿ)</td>
+                    <td>O(n × 2ⁿ)</td>
+                    <td><span class="yes">Yes</span></td>
+                </tr>
+
+                <tr>
+                    <td>Divide and Conquer</td>
+                    <td>O(n log n)</td>
+                    <td>O(n log n)</td>
+                    <td><span class="no">No</span></td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
 
     <!-- FOOTER -->
 

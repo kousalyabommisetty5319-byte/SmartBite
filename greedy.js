@@ -2,6 +2,7 @@
 // GREEDY ALGORITHM
 // Nearest Neighbour Approach
 // Travelling Salesperson Problem (TSP)
+// With Intermediate Calculations
 // ======================================
 
 function greedy(matrix) {
@@ -10,18 +11,17 @@ function greedy(matrix) {
 
     const n = matrix.length;
 
-    // Track visited locations
     let visited = Array(n).fill(false);
 
-    // Start from restaurant
     let route = [0];
 
     let totalDistance = 0;
 
     let current = 0;
 
-    visited[0] = true;
+    let steps = [];
 
+    visited[0] = true;
 
     // Visit all customers
     for (let count = 1; count < n; count++) {
@@ -29,7 +29,6 @@ function greedy(matrix) {
         let nearest = -1;
 
         let minimumDistance = Infinity;
-
 
         // Find nearest unvisited customer
         for (let i = 1; i < n; i++) {
@@ -42,34 +41,61 @@ function greedy(matrix) {
                 minimumDistance = matrix[current][i];
 
                 nearest = i;
-
             }
-
         }
 
+        // Store distance before moving
+        const from = current;
+
+        const travelDistance = matrix[from][nearest];
 
         // Move to nearest customer
         route.push(nearest);
 
         visited[nearest] = true;
 
-        totalDistance += matrix[current][nearest];
+        totalDistance += travelDistance;
 
         current = nearest;
 
+        // Store intermediate result
+        steps.push({
+
+            route: [...route],
+
+            distance: totalDistance,
+
+            calculation:
+                `${travelDistance} ( ${from} → ${nearest} ) | Cumulative: ${totalDistance}`,
+
+            status: "Customer Selected"
+
+        });
     }
 
-
     // Return to restaurant
-    totalDistance += matrix[current][0];
+    const returnDistance = matrix[current][0];
+
+    totalDistance += returnDistance;
 
     route.push(0);
 
+    // Store final route
+    steps.push({
+
+        route: [...route],
+
+        distance: totalDistance,
+
+        calculation:
+            `${returnDistance} ( ${current} → 0 ) | Total: ${totalDistance}`,
+
+        status: "Route Completed"
+
+    });
 
     const endTime = performance.now();
 
-
-    // Return results
     return {
 
         route: route,
@@ -80,8 +106,9 @@ function greedy(matrix) {
 
         timeComplexity: "O(n²)",
 
-        spaceComplexity: "O(n)"
+        spaceComplexity: "O(n)",
+
+        steps: steps
 
     };
-
 }
