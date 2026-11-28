@@ -1,8 +1,7 @@
 // ======================================
 // GREEDY ALGORITHM
 // Nearest Neighbour Approach
-// Travelling Salesperson Problem (TSP)
-// With Intermediate Calculations
+// With Customer Distance Comparison
 // ======================================
 
 function greedy(matrix) {
@@ -23,6 +22,16 @@ function greedy(matrix) {
 
     visited[0] = true;
 
+    // Convert node numbers into readable names
+    function getNodeName(node) {
+
+        if (node === 0) {
+            return "Restaurant";
+        }
+
+        return `Customer ${String.fromCharCode(64 + node)}`;
+    }
+
     // Visit all customers
     for (let count = 1; count < n; count++) {
 
@@ -30,21 +39,33 @@ function greedy(matrix) {
 
         let minimumDistance = Infinity;
 
-        // Find nearest unvisited customer
+        let comparisons = [];
+
+        // ======================================
+        // FIND AND COMPARE UNVISITED CUSTOMERS
+        // ======================================
+
         for (let i = 1; i < n; i++) {
 
-            if (
-                !visited[i] &&
-                matrix[current][i] < minimumDistance
-            ) {
+            if (!visited[i]) {
 
-                minimumDistance = matrix[current][i];
+                const distance = matrix[current][i];
 
-                nearest = i;
+                comparisons.push(
+                    `${getNodeName(i)}: ${distance} KM`
+                );
+
+                if (distance < minimumDistance) {
+
+                    minimumDistance = distance;
+
+                    nearest = i;
+
+                }
             }
         }
 
-        // Store distance before moving
+        // Store previous location
         const from = current;
 
         const travelDistance = matrix[from][nearest];
@@ -58,7 +79,10 @@ function greedy(matrix) {
 
         current = nearest;
 
-        // Store intermediate result
+        // ======================================
+        // STORE COMPARISON RESULTS
+        // ======================================
+
         steps.push({
 
             route: [...route],
@@ -66,21 +90,24 @@ function greedy(matrix) {
             distance: totalDistance,
 
             calculation:
-                `${travelDistance} ( ${from} → ${nearest} ) | Cumulative: ${totalDistance}`,
+                `Available Customers: ${comparisons.join(" | ")} | Selected: ${getNodeName(nearest)} (${travelDistance} KM) | Cumulative Distance: ${totalDistance} KM`,
 
-            status: "Customer Selected"
+            status: "Nearest Customer Selected"
 
         });
+
     }
 
-    // Return to restaurant
+    // ======================================
+    // RETURN TO RESTAURANT
+    // ======================================
+
     const returnDistance = matrix[current][0];
 
     totalDistance += returnDistance;
 
     route.push(0);
 
-    // Store final route
     steps.push({
 
         route: [...route],
@@ -88,7 +115,7 @@ function greedy(matrix) {
         distance: totalDistance,
 
         calculation:
-            `${returnDistance} ( ${current} → 0 ) | Total: ${totalDistance}`,
+            `${returnDistance} KM (${getNodeName(current)} → Restaurant) | Total Distance: ${totalDistance} KM`,
 
         status: "Route Completed"
 
@@ -111,4 +138,5 @@ function greedy(matrix) {
         steps: steps
 
     };
+
 }

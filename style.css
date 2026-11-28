@@ -1211,3 +1211,72 @@ a:focus-visible {
         grid-template-columns: 1fr;
     }
 }
+/* =================================
+   OVERALL BEST DISTANCE BANNER
+================================= */
+
+.overall-best-banner {
+
+    background: linear-gradient(135deg, #fff3df, #ffe0b2);
+
+    border: 2px solid #e76f00;
+
+    border-radius: 15px;
+
+    padding: 25px;
+
+    text-align: center;
+
+    margin-bottom: 30px;
+
+}
+
+.overall-best-banner h2 {
+
+    color: #b45309;
+
+    margin-bottom: 12px;
+
+}
+
+.best-distance-value {
+
+    font-size: 38px;
+
+    font-weight: bold;
+
+    color: #e76f00;
+
+    margin: 15px 0;
+
+}
+
+.best-algorithm-list {
+
+    display: flex;
+
+    flex-wrap: wrap;
+
+    justify-content: center;
+
+    gap: 10px;
+
+    margin-top: 15px;
+
+}
+
+.best-algorithm-tag {
+
+    background: #e76f00;
+
+    color: white;
+
+    padding: 9px 16px;
+
+    border-radius: 20px;
+
+    font-weight: bold;
+
+    font-size: 14px;
+
+}

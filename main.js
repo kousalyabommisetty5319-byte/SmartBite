@@ -1,14 +1,80 @@
+// ======================================================
+// SMARTBITE - COMPLETE JAVASCRIPT
+// Four Route Optimization Algorithms
+// ======================================================
 
-// ======================================
+
+// ======================================================
+// COMMON HELPER FUNCTIONS
+// ======================================================
+
+function escapeHTML(value) {
+
+    return String(value).replace(/[&<>"']/g, character => {
+
+        const entities = {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        };
+
+        return entities[character];
+
+    });
+
+}
+
+
+function getRestaurantName() {
+
+    return document.getElementById("restaurantName").value.trim()
+        || "Restaurant";
+
+}
+
+
+function getRouteNames(route) {
+
+    const restaurantName = getRestaurantName();
+
+    return route.map(index => {
+
+        if (index === 0) {
+            return restaurantName;
+        }
+
+        return "Customer " + String.fromCharCode(64 + index);
+
+    });
+
+}
+
+
+function calculateRouteDistance(route, matrix) {
+
+    let distance = 0;
+
+    for (let i = 0; i < route.length - 1; i++) {
+
+        distance += matrix[route[i]][route[i + 1]];
+
+    }
+
+    return distance;
+
+}
+
+
+// ======================================================
 // GENERATE DISTANCE MATRIX
-// ======================================
+// ======================================================
 
 function generateInputs() {
 
     const countInput = document.getElementById("customerCount");
     const count = Number(countInput.value);
-
-    // Validate customer count
 
     if (
         countInput.value.trim() === "" ||
@@ -18,22 +84,15 @@ function generateInputs() {
     ) {
 
         alert("Please enter a whole number between 2 and 9.");
-
         return;
 
     }
 
-    const restaurantName =
-        document.getElementById("restaurantName").value.trim()
-        || "Restaurant";
-
-    let names = [restaurantName];
+    const names = [getRestaurantName()];
 
     for (let i = 0; i < count; i++) {
 
-        names.push(
-            "Customer " + String.fromCharCode(65 + i)
-        );
+        names.push("Customer " + String.fromCharCode(65 + i));
 
     }
 
@@ -49,7 +108,6 @@ function generateInputs() {
         <table class="distance-table">
 
             <tr>
-
                 <th>Location</th>
 
     `;
@@ -75,20 +133,12 @@ function generateInputs() {
                 html += `
 
                     <td>
-
-                        <input
-                            type="number"
-                            value="0"
-                            disabled
-                        >
-
+                        <input type="number" value="0" disabled>
                     </td>
 
                 `;
 
-            }
-
-            else {
+            } else {
 
                 html += `
 
@@ -134,34 +184,9 @@ function generateInputs() {
 }
 
 
-// ======================================
-// ESCAPE HTML TEXT
-// ======================================
-
-function escapeHTML(value) {
-
-    return String(value).replace(/[&<>"']/g, character => {
-
-        const entities = {
-
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#39;"
-
-        };
-
-        return entities[character];
-
-    });
-
-}
-
-
-// ======================================
+// ======================================================
 // GET DISTANCE MATRIX
-// ======================================
+// ======================================================
 
 function getDistanceMatrix(count) {
 
@@ -177,13 +202,9 @@ function getDistanceMatrix(count) {
 
                 matrix[i][j] = 0;
 
-            }
+            } else {
 
-            else {
-
-                const input = document.getElementById(
-                    `d${i}_${j}`
-                );
+                const input = document.getElementById(`d${i}_${j}`);
 
                 if (!input || input.value.trim() === "") {
 
@@ -218,9 +239,7 @@ function getDistanceMatrix(count) {
         for (let j = i + 1; j <= count; j++) {
 
             if (
-                Math.abs(
-                    matrix[i][j] - matrix[j][i]
-                ) > 0.000001
+                Math.abs(matrix[i][j] - matrix[j][i]) > 0.000001
             ) {
 
                 throw new Error(
@@ -237,35 +256,683 @@ function getDistanceMatrix(count) {
 
 }
 
+// ======================================================
+// ALGORITHM 1: BRUTE FORCE
+// ======================================================
 
-// ======================================
-// CONVERT ROUTE NUMBERS TO NAMES
-// ======================================
+function bruteForce(matrix) {
 
-function getRouteNames(route) {
+    const startTime = performance.now();
 
-    const restaurantName =
-        document.getElementById("restaurantName").value.trim()
-        || "Restaurant";
+    const n = matrix.length - 1;
 
-    return route.map(index => {
+    const customers = [];
 
-        if (index === 0) {
+    for (let i = 1; i <= n; i++) {
+        customers.push(i);
+    }
 
-            return restaurantName;
+    let bestDistance = Infinity;
+    let bestRoute = [];
+
+    let steps = [];
+
+    const displayLimit = 100;
+
+    let routesChecked = 0;
+
+    function permute(arr, start) {
+
+        if (start === arr.length) {
+
+            const route = [0, ...arr, 0];
+
+            const distance = calculateRouteDistance(
+                route,
+                matrix
+            );
+
+            routesChecked++;
+
+            // Check whether this is a new best route
+            const isNewBest = distance < bestDistance;
+
+            // Check whether this route has the same best distance
+            const isEqualBest = !isNewBest &&
+                Math.abs(distance - bestDistance) < 0.000001;
+
+            if (isNewBest) {
+
+                bestDistance = distance;
+                bestRoute = [...route];
+
+            }
+
+            if (steps.length < displayLimit) {
+
+                steps.push({
+
+                    route: [...route],
+
+                    distance: distance,
+
+                    calculation:
+                        "Total distance = " +
+                        route.slice(0, -1).map((node, index) =>
+                            matrix[node][route[index + 1]]
+                        ).join(" + ") +
+                        " = " + distance.toFixed(2) + " KM",
+
+                    status: isNewBest
+                        ? "New Best Route"
+                        : isEqualBest
+                            ? "Equal Best Route"
+                            : "Route Checked",
+
+                    isNewBest: isNewBest
+
+                });
+
+            }
+
+            return;
 
         }
 
-        return "Customer " + String.fromCharCode(64 + index);
+        for (let i = start; i < arr.length; i++) {
+
+            [arr[start], arr[i]] = [arr[i], arr[start]];
+
+            permute(arr, start + 1);
+
+            [arr[start], arr[i]] = [arr[i], arr[start]];
+
+        }
+
+    }
+
+    permute(customers, 0);
+
+    const endTime = performance.now();
+
+    return {
+
+        route: bestRoute,
+
+        distance: bestDistance,
+
+        time: endTime - startTime,
+
+        timeComplexity: "O(n!)",
+
+        spaceComplexity: "O(n)",
+
+        steps: steps,
+
+        routesChecked: routesChecked
+
+    };
+
+}
+
+// ======================================================
+// ALGORITHM 2: GREEDY NEAREST NEIGHBOUR
+// ======================================================
+
+function greedy(matrix) {
+
+    const startTime = performance.now();
+
+    const n = matrix.length - 1;
+
+    let current = 0;
+
+    let visited = new Array(n + 1).fill(false);
+
+    visited[0] = true;
+
+    let route = [0];
+
+    let distance = 0;
+
+    let steps = [];
+
+    while (route.length <= n) {
+
+        let nearest = -1;
+
+        let minimumDistance = Infinity;
+
+        let comparisons = [];
+
+        for (let i = 1; i <= n; i++) {
+
+            if (!visited[i]) {
+
+                const currentDistance = matrix[current][i];
+
+                comparisons.push(
+                    getRouteNames([i])[0] +
+                    ": " + currentDistance.toFixed(2) + " KM"
+                );
+
+                if (currentDistance < minimumDistance) {
+
+                    minimumDistance = currentDistance;
+                    nearest = i;
+
+                }
+
+            }
+
+        }
+
+        if (nearest === -1) {
+            break;
+        }
+
+        distance += minimumDistance;
+
+        visited[nearest] = true;
+
+        route.push(nearest);
+
+        steps.push({
+
+            route: [...route],
+
+            distance: distance,
+
+            calculation:
+                "Available Customers: " +
+                comparisons.join(" | ") +
+                " | Selected: " +
+                getRouteNames([nearest])[0] +
+                " (" + minimumDistance.toFixed(2) + " KM)" +
+                " | Cumulative Distance: " +
+                distance.toFixed(2) + " KM",
+
+            status: "Nearest Customer Selected"
+
+        });
+
+        current = nearest;
+
+    }
+
+    // Return to restaurant
+
+    const returnDistance = matrix[current][0];
+
+    distance += returnDistance;
+
+    route.push(0);
+
+    steps.push({
+
+        route: [...route],
+
+        distance: distance,
+
+        calculation:
+            "Return to Restaurant: " +
+            returnDistance.toFixed(2) +
+            " KM | Final Distance: " +
+            distance.toFixed(2) + " KM",
+
+        status: "Delivery Completed"
 
     });
+
+    const endTime = performance.now();
+
+    return {
+
+        route: route,
+
+        distance: distance,
+
+        time: endTime - startTime,
+
+        timeComplexity: "O(n²)",
+
+        spaceComplexity: "O(n)",
+
+        steps: steps
+
+    };
 
 }
 
 
-// ======================================
+// ======================================================
+// ALGORITHM 3: DYNAMIC PROGRAMMING
+// HELD-KARP BITMASK APPROACH
+// ======================================================
+
+function dynamicProgramming(matrix) {
+
+    const startTime = performance.now();
+
+    const n = matrix.length - 1;
+
+    const totalMasks = 1 << n;
+
+    const dp = new Map();
+
+    const parent = new Map();
+
+    const steps = [];
+
+    const dpTable = [];
+
+    const finalCalculations = [];
+
+    function getKey(mask, last) {
+
+        return mask + "_" + last;
+
+    }
+
+    // Base cases
+
+    for (let i = 1; i <= n; i++) {
+
+        const mask = 1 << (i - 1);
+
+        const key = getKey(mask, i);
+
+        dp.set(key, matrix[0][i]);
+
+        parent.set(key, 0);
+
+        dpTable.push({
+
+            subset: "{" + getRouteNames([i])[0] + "}",
+
+            current: i,
+
+            previous: 0,
+
+            calculation:
+                "Restaurant → " +
+                getRouteNames([i])[0] +
+                " = " + matrix[0][i].toFixed(2),
+
+            cost: matrix[0][i]
+
+        });
+
+    }
+
+    // Calculate all subsets
+
+    for (let mask = 1; mask < totalMasks; mask++) {
+
+        for (let last = 1; last <= n; last++) {
+
+            const lastBit = 1 << (last - 1);
+
+            if (!(mask & lastBit)) {
+                continue;
+            }
+
+            const previousMask = mask ^ lastBit;
+
+            if (previousMask === 0) {
+                continue;
+            }
+
+            let minimumCost = Infinity;
+
+            let bestPrevious = -1;
+
+            let calculation = "";
+
+            for (let previous = 1; previous <= n; previous++) {
+
+                const previousBit = 1 << (previous - 1);
+
+                if (!(previousMask & previousBit)) {
+                    continue;
+                }
+
+                const previousCost = dp.get(
+                    getKey(previousMask, previous)
+                );
+
+                const candidate =
+                    previousCost + matrix[previous][last];
+
+                if (candidate < minimumCost) {
+
+                    minimumCost = candidate;
+
+                    bestPrevious = previous;
+
+                    calculation =
+                        previousCost.toFixed(2) +
+                        " + " +
+                        matrix[previous][last].toFixed(2) +
+                        " = " +
+                        candidate.toFixed(2);
+
+                }
+
+            }
+
+            const key = getKey(mask, last);
+
+            dp.set(key, minimumCost);
+
+            parent.set(key, bestPrevious);
+
+            const subsetNames = [];
+
+            for (let i = 1; i <= n; i++) {
+
+                if (mask & (1 << (i - 1))) {
+
+                    subsetNames.push(
+                        getRouteNames([i])[0]
+                    );
+
+                }
+
+            }
+
+            dpTable.push({
+
+                subset: "{" + subsetNames.join(", ") + "}",
+
+                current: last,
+
+                previous: bestPrevious,
+
+                calculation: calculation,
+
+                cost: minimumCost
+
+            });
+
+            if (steps.length < 100) {
+
+                steps.push({
+
+                    route: [0, ...subsetNames.map(name =>
+                        getCustomerNumber(name)
+                    )],
+
+                    distance: minimumCost,
+
+                    calculation:
+                        "Subset " +
+                        subsetNames.join(", ") +
+                        " | " + calculation,
+
+                    status: "DP State Calculated"
+
+                });
+
+            }
+
+        }
+
+    }
+
+    // Find final minimum distance
+
+    const fullMask = totalMasks - 1;
+
+    let bestDistance = Infinity;
+
+    let bestLast = -1;
+
+    for (let last = 1; last <= n; last++) {
+
+        const currentCost = dp.get(
+            getKey(fullMask, last)
+        );
+
+        const totalCost =
+            currentCost + matrix[last][0];
+
+        finalCalculations.push({
+
+            lastNode: last,
+
+            calculation:
+                currentCost.toFixed(2) +
+                " + " +
+                matrix[last][0].toFixed(2) +
+                " = " +
+                totalCost.toFixed(2),
+
+            distance: totalCost
+
+        });
+
+        if (totalCost < bestDistance) {
+
+            bestDistance = totalCost;
+
+            bestLast = last;
+
+        }
+
+    }
+
+    // Reconstruct optimal route
+
+    let route = [];
+
+    let mask = fullMask;
+
+    let last = bestLast;
+
+    while (last !== 0 && last !== -1) {
+
+        route.push(last);
+
+        const previous = parent.get(
+            getKey(mask, last)
+        );
+
+        mask ^= 1 << (last - 1);
+
+        last = previous;
+
+    }
+
+    route.reverse();
+
+    route = [0, ...route, 0];
+
+    const endTime = performance.now();
+
+    return {
+
+        route: route,
+
+        distance: bestDistance,
+
+        time: endTime - startTime,
+
+        timeComplexity: "O(n² × 2ⁿ)",
+
+        spaceComplexity: "O(n × 2ⁿ)",
+
+        steps: steps,
+
+        dpTable: dpTable,
+
+        finalCalculations: finalCalculations
+
+    };
+
+}
+
+
+// Helper for DP intermediate route display
+
+function getCustomerNumber(name) {
+
+    if (name === "Restaurant") {
+        return 0;
+    }
+
+    const letter = name.slice(-1);
+
+    return letter.charCodeAt(0) - 64;
+
+}
+
+
+// ======================================================
+// ALGORITHM 4: DIVIDE AND CONQUER
+// HEURISTIC APPROACH
+// ======================================================
+
+function divideConquer(matrix) {
+
+    const startTime = performance.now();
+
+    const n = matrix.length - 1;
+
+    const customers = [];
+
+    for (let i = 1; i <= n; i++) {
+        customers.push(i);
+    }
+
+    let steps = [];
+
+    function openPathDistance(route) {
+
+        let total = 0;
+
+        for (let i = 0; i < route.length - 1; i++) {
+
+            total += matrix[route[i]][route[i + 1]];
+
+        }
+
+        return total;
+
+    }
+
+    function divide(arr) {
+
+        if (arr.length <= 1) {
+
+            return [...arr];
+
+        }
+
+        const middle = Math.floor(arr.length / 2);
+
+        const left = divide(arr.slice(0, middle));
+
+        const right = divide(arr.slice(middle));
+
+        const candidates = [
+
+            [...left, ...right],
+
+            [...left, ...right.slice().reverse()],
+
+            [...left.slice().reverse(), ...right],
+
+            [...left.slice().reverse(), ...right.slice().reverse()]
+
+        ];
+
+        let bestRoute = candidates[0];
+
+        let bestCost = Infinity;
+
+        candidates.forEach((candidate, index) => {
+
+            const cost = openPathDistance(candidate);
+
+            if (cost < bestCost) {
+
+                bestCost = cost;
+
+                bestRoute = candidate;
+
+            }
+
+            if (steps.length < 100) {
+
+                steps.push({
+
+                    route: [0, ...candidate],
+
+                    distance: cost,
+
+                    calculation:
+                        "Combination " +
+                        (index + 1) +
+                        " | Internal route distance = " +
+                        cost.toFixed(2) + " KM",
+
+                    status: "Combination Evaluated"
+
+                });
+
+            }
+
+        });
+
+        return bestRoute;
+
+    }
+
+    const customerRoute = divide(customers);
+
+    const route = [0, ...customerRoute, 0];
+
+    const distance = calculateRouteDistance(route, matrix);
+
+    steps.push({
+
+        route: [...route],
+
+        distance: distance,
+
+        calculation:
+            "Final route distance including return to restaurant = " +
+            distance.toFixed(2) + " KM",
+
+        status: "Final Route Selected"
+
+    });
+
+    const endTime = performance.now();
+
+    return {
+
+        route: route,
+
+        distance: distance,
+
+        time: endTime - startTime,
+
+        timeComplexity: "O(n log n)",
+
+        spaceComplexity: "O(n log n)",
+
+        steps: steps
+
+    };
+
+}
+
+
+// ======================================================
 // ALGORITHM EXPLANATIONS
-// ======================================
+// ======================================================
 
 const algorithmDetails = {
 
@@ -298,7 +965,6 @@ const algorithmDetails = {
 
     },
 
-
     greedy: {
 
         name: "Greedy Algorithm",
@@ -328,13 +994,12 @@ const algorithmDetails = {
 
     },
 
-
     dp: {
 
         name: "Dynamic Programming",
 
         description:
-            "Dynamic Programming uses previously calculated subproblem results to find the optimal delivery route.",
+            "Dynamic Programming uses previously calculated subproblem results to find the optimal delivery route using bitmasks.",
 
         steps: [
 
@@ -344,9 +1009,9 @@ const algorithmDetails = {
 
             "Calculate the minimum distance for smaller subproblems.",
 
-            "Store calculated results in a DP table or Map.",
+            "Store calculated results in a DP table.",
 
-            "Reuse previously calculated results instead of repeating work.",
+            "Reuse previously calculated results.",
 
             "Find the minimum total delivery distance.",
 
@@ -360,13 +1025,12 @@ const algorithmDetails = {
 
     },
 
-
     divide: {
 
         name: "Divide and Conquer",
 
         description:
-            "Divide and Conquer divides customers into smaller groups, solves each group recursively and combines their routes using a heuristic.",
+            "Divide and Conquer divides customers into smaller groups, solves each group recursively and combines their routes using a heuristic. It does not guarantee the globally optimal route.",
 
         steps: [
 
@@ -395,9 +1059,9 @@ const algorithmDetails = {
 };
 
 
-// ======================================
+// ======================================================
 // DISPLAY ALGORITHM EXPLANATION
-// ======================================
+// ======================================================
 
 function displayAlgorithmExplanation(algorithm) {
 
@@ -406,8 +1070,6 @@ function displayAlgorithmExplanation(algorithm) {
     );
 
     if (!container) return;
-
-    // Display all algorithms
 
     if (algorithm === "all") {
 
@@ -443,9 +1105,9 @@ function displayAlgorithmExplanation(algorithm) {
 }
 
 
-// ======================================
+// ======================================================
 // CREATE EXPLANATION CARD
-// ======================================
+// ======================================================
 
 function createExplanationCard(details) {
 
@@ -456,11 +1118,8 @@ function createExplanationCard(details) {
         stepsHTML += `
 
             <li>
-
                 <strong>Step ${index + 1}:</strong>
-
                 ${escapeHTML(step)}
-
             </li>
 
         `;
@@ -473,36 +1132,24 @@ function createExplanationCard(details) {
 
             <h3>${escapeHTML(details.name)}</h3>
 
-            <p>
-                ${escapeHTML(details.description)}
-            </p>
+            <p>${escapeHTML(details.description)}</p>
 
             <h4>Working Steps</h4>
 
-            <ol>
-
-                ${stepsHTML}
-
-            </ol>
+            <ol>${stepsHTML}</ol>
 
             <h4>Complexity Analysis</h4>
 
             <div class="complexity-container">
 
                 <div class="complexity-box">
-
                     <strong>Time Complexity</strong>
-
                     <p>${details.time}</p>
-
                 </div>
 
                 <div class="complexity-box">
-
                     <strong>Space Complexity</strong>
-
                     <p>${details.space}</p>
-
                 </div>
 
             </div>
@@ -514,27 +1161,21 @@ function createExplanationCard(details) {
 }
 
 
-// ======================================
+// ======================================================
 // UPDATE EXPLANATION WHEN ALGORITHM CHANGES
-// ======================================
+// ======================================================
 
 document.addEventListener("DOMContentLoaded", function() {
 
-    const algorithmSelect = document.getElementById(
-        "algorithm"
-    );
+    const algorithmSelect = document.getElementById("algorithm");
 
     if (algorithmSelect) {
 
-        displayAlgorithmExplanation(
-            algorithmSelect.value
-        );
+        displayAlgorithmExplanation(algorithmSelect.value);
 
         algorithmSelect.addEventListener("change", function() {
 
-            displayAlgorithmExplanation(
-                this.value
-            );
+            displayAlgorithmExplanation(this.value);
 
         });
 
@@ -543,9 +1184,9 @@ document.addEventListener("DOMContentLoaded", function() {
 });
 
 
-// ======================================
+// ======================================================
 // OPTIMIZE ROUTE
-// ======================================
+// ======================================================
 
 function optimizeRoute() {
 
@@ -580,9 +1221,6 @@ function optimizeRoute() {
 
         let results = [];
 
-
-        // BRUTE FORCE
-
         if (
             selectedAlgorithm === "brute" ||
             selectedAlgorithm === "all"
@@ -601,9 +1239,6 @@ function optimizeRoute() {
             });
 
         }
-
-
-        // GREEDY
 
         if (
             selectedAlgorithm === "greedy" ||
@@ -624,9 +1259,6 @@ function optimizeRoute() {
 
         }
 
-
-        // DYNAMIC PROGRAMMING
-
         if (
             selectedAlgorithm === "dp" ||
             selectedAlgorithm === "all"
@@ -645,9 +1277,6 @@ function optimizeRoute() {
             });
 
         }
-
-
-        // DIVIDE AND CONQUER
 
         if (
             selectedAlgorithm === "divide" ||
@@ -668,12 +1297,9 @@ function optimizeRoute() {
 
         }
 
-
         if (results.length === 0) {
 
-            throw new Error(
-                "Please select a valid algorithm."
-            );
+            throw new Error("Please select a valid algorithm.");
 
         }
 
@@ -690,37 +1316,68 @@ function optimizeRoute() {
 }
 
 
-// ======================================
+// ======================================================
 // DISPLAY RESULTS
-// ======================================
+// WITH OVERALL BEST DISTANCE BANNER
+// ======================================================
 
 function displayResults(results, matrix) {
 
-    // Check whether all four algorithms are being compared
-
     const comparingAll = results.length === 4;
-
-    // Find minimum distance
 
     const bestDistance = Math.min(
         ...results.map(item => item.result.distance)
     );
 
-    let html = `
+    const bestAlgorithms = results.filter(item =>
 
-        <div class="comparison-container">
+        Math.abs(item.result.distance - bestDistance) < 0.000001
 
-    `;
+    );
+
+    let html = "";
+
+    // Overall best distance banner
+
+    if (comparingAll) {
+
+        html += `
+
+            <div class="overall-best-banner">
+
+                <h2>🏆 Overall Best Distance</h2>
+
+                <div class="best-distance-value">
+                    ${bestDistance.toFixed(2)} KM
+                </div>
+
+                <p>Best performing algorithm(s):</p>
+
+                <div class="best-algorithm-list">
+
+                    ${bestAlgorithms.map(item => `
+
+                        <span class="best-algorithm-tag">
+                            ${escapeHTML(item.name)}
+                        </span>
+
+                    `).join("")}
+
+                </div>
+
+            </div>
+
+        `;
+
+    }
+
+    // Result cards
+
+    html += `<div class="comparison-container">`;
 
     results.forEach(item => {
 
-        const routeNames = getRouteNames(
-            item.result.route
-        );
-
-        const isBest = Math.abs(
-            item.result.distance - bestDistance
-        ) < 0.000001;
+        const routeNames = getRouteNames(item.result.route);
 
         html += `
 
@@ -728,9 +1385,7 @@ function displayResults(results, matrix) {
 
                 <h3>${escapeHTML(item.name)}</h3>
 
-                <p>
-                    <strong>Delivery Route:</strong>
-                </p>
+                <p><strong>Delivery Route:</strong></p>
 
                 <p class="route-text">
                     ${routeNames.map(escapeHTML).join(" → ")}
@@ -756,23 +1411,15 @@ function displayResults(results, matrix) {
                     ${item.space}
                 </p>
 
-                ${
-                    comparingAll && isBest
-                    ? '<span class="best-badge">🏆 Best Distance</span>'
-                    : ''
-                }
-
             </div>
 
         `;
 
     });
 
-        html += `</div>`;
+    html += `</div>`;
 
-    // ======================================
-    // INTERMEDIATE RESULTS
-    // ======================================
+    // Intermediate results
 
     results.forEach(item => {
 
@@ -783,6 +1430,8 @@ function displayResults(results, matrix) {
         }
 
     });
+
+    // Distance comparison chart
 
     html += `
 
@@ -828,9 +1477,11 @@ function displayResults(results, matrix) {
 
     });
 
-    html += `
+    html += `</div>`;
 
-        </div>
+    // Execution time comparison
+
+    html += `
 
         <h2 style="margin-top:50px;">
             Execution Time Comparison
@@ -880,8 +1531,7 @@ function displayResults(results, matrix) {
 
     document.getElementById("result").innerHTML = html;
 
-
-    // Find the shortest route among selected algorithms
+    // Visualize the shortest route among selected algorithms
 
     const bestItem = results.reduce((best, current) => {
 
@@ -891,24 +1541,22 @@ function displayResults(results, matrix) {
 
     });
 
-    // Display the shortest route visually
-
-    const labels = getRouteNames(
-        bestItem.result.route
-    );
-
     drawRouteVisualization(
+
         bestItem.result.route,
-        labels,
+
+        getRouteNames(bestItem.result.route),
+
         matrix
+
     );
 
 }
 
 
-// ======================================
+// ======================================================
 // DELIVERY ROUTE VISUALIZATION
-// ======================================
+// ======================================================
 
 function drawRouteVisualization(route, labels, matrix) {
 
@@ -927,17 +1575,16 @@ function drawRouteVisualization(route, labels, matrix) {
     const radiusX = 310;
     const radiusY = 140;
 
-    // Remove repeated restaurant at the end
     const uniqueRoute = route.slice(0, -1);
 
-    // Correctly map each location to its name
     const nameByNode = {};
 
     route.forEach((node, index) => {
+
         nameByNode[node] = labels[index];
+
     });
 
-    // Calculate positions
     const points = uniqueRoute.map((node, index) => {
 
         const angle =
@@ -945,10 +1592,15 @@ function drawRouteVisualization(route, labels, matrix) {
             - Math.PI / 2;
 
         return {
+
             x: centerX + radiusX * Math.cos(angle),
+
             y: centerY + radiusY * Math.sin(angle),
+
             node: node,
+
             name: nameByNode[node]
+
         };
 
     });
@@ -979,7 +1631,6 @@ function drawRouteVisualization(route, labels, matrix) {
 
     `;
 
-    // Draw directional arrows and distance labels
     for (let i = 0; i < points.length; i++) {
 
         const start = points[i];
@@ -991,7 +1642,8 @@ function drawRouteVisualization(route, labels, matrix) {
 
         const length = Math.sqrt(dx * dx + dy * dy);
 
-        // Keep arrows outside the location circles
+        if (length === 0) continue;
+
         const offset = 30;
 
         const x1 = start.x + (dx / length) * offset;
@@ -1000,10 +1652,8 @@ function drawRouteVisualization(route, labels, matrix) {
         const x2 = end.x - (dx / length) * offset;
         const y2 = end.y - (dy / length) * offset;
 
-        // Distance between locations
         const distance = matrix[start.node][end.node];
 
-        // Position distance label near the middle
         const midX = (start.x + end.x) / 2;
         const midY = (start.y + end.y) / 2;
 
@@ -1050,7 +1700,6 @@ function drawRouteVisualization(route, labels, matrix) {
 
     }
 
-    // Draw restaurant and customer locations
     points.forEach(point => {
 
         const isRestaurant = point.node === 0;
@@ -1099,20 +1748,25 @@ function drawRouteVisualization(route, labels, matrix) {
     container.innerHTML = svg;
 
 }
-// ======================================
+
+
+// ======================================================
 // DISPLAY INTERMEDIATE RESULTS
-// ======================================
+// ======================================================
 
 function createIntermediateResultsHTML(item) {
 
     const result = item.result;
+
     const steps = result.steps || [];
 
     let html = `
 
         <div class="intermediate-results">
 
-            <h2>Intermediate Results - ${escapeHTML(item.name)}</h2>
+            <h2>
+                Intermediate Results - ${escapeHTML(item.name)}
+            </h2>
 
             <p>
                 The following table shows the intermediate calculations
@@ -1124,6 +1778,7 @@ function createIntermediateResultsHTML(item) {
                 <table class="complexity-table">
 
                     <thead>
+
                         <tr>
                             <th>Step</th>
                             <th>Delivery Route</th>
@@ -1131,16 +1786,18 @@ function createIntermediateResultsHTML(item) {
                             <th>Distance (KM)</th>
                             <th>Status</th>
                         </tr>
+
                     </thead>
 
                     <tbody>
+
     `;
 
     const displayLimit = 100;
 
     steps.slice(0, displayLimit).forEach((step, index) => {
 
-        const routeNames = getRouteNames(step.route);
+        const routeNames = getRouteNames(step.route || []);
 
         let status = step.status || "Step Completed";
 
@@ -1165,7 +1822,7 @@ function createIntermediateResultsHTML(item) {
                 </td>
 
                 <td>
-                    ${step.distance.toFixed(2)} KM
+                    ${Number(step.distance || 0).toFixed(2)} KM
                 </td>
 
                 <td>
@@ -1203,9 +1860,7 @@ function createIntermediateResultsHTML(item) {
 
     }
 
-    // ======================================
-    // DYNAMIC PROGRAMMING TABLE
-    // ======================================
+    // DP table
 
     if (result.dpTable && result.dpTable.length > 0) {
 
@@ -1223,6 +1878,7 @@ function createIntermediateResultsHTML(item) {
                 <table class="complexity-table">
 
                     <thead>
+
                         <tr>
                             <th>Subset</th>
                             <th>Current Customer</th>
@@ -1230,6 +1886,7 @@ function createIntermediateResultsHTML(item) {
                             <th>Calculation</th>
                             <th>Minimum Cost (KM)</th>
                         </tr>
+
                     </thead>
 
                     <tbody>
@@ -1257,10 +1914,10 @@ function createIntermediateResultsHTML(item) {
                     <td>${escapeHTML(String(previousName))}</td>
 
                     <td>
-                        ${escapeHTML(row.chosenCalculation || row.calculation)}
+                        ${escapeHTML(row.calculation || "")}
                     </td>
 
-                    <td>${row.cost.toFixed(2)} KM</td>
+                    <td>${Number(row.cost).toFixed(2)} KM</td>
 
                 </tr>
 
@@ -1280,12 +1937,12 @@ function createIntermediateResultsHTML(item) {
 
     }
 
-    // ======================================
-    // FINAL DP CALCULATIONS
-    // ======================================
+    // Final DP calculations
 
-    if (result.finalCalculations &&
-        result.finalCalculations.length > 0) {
+    if (
+        result.finalCalculations &&
+        result.finalCalculations.length > 0
+    ) {
 
         html += `
 
@@ -1296,11 +1953,13 @@ function createIntermediateResultsHTML(item) {
                 <table class="complexity-table">
 
                     <thead>
+
                         <tr>
                             <th>Last Customer</th>
                             <th>Calculation</th>
                             <th>Total Distance</th>
                         </tr>
+
                     </thead>
 
                     <tbody>
@@ -1320,7 +1979,9 @@ function createIntermediateResultsHTML(item) {
 
                     <td>${escapeHTML(row.calculation)}</td>
 
-                    <td>${row.distance.toFixed(2)} KM</td>
+                    <td>
+                        ${Number(row.distance).toFixed(2)} KM
+                    </td>
 
                 </tr>
 
