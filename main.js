@@ -504,10 +504,10 @@ function greedy(matrix) {
 
 }
 
-
 // ======================================================
 // ALGORITHM 3: DYNAMIC PROGRAMMING
 // HELD-KARP BITMASK APPROACH
+// With Correct Intermediate Route Reconstruction
 // ======================================================
 
 function dynamicProgramming(matrix) {
@@ -519,53 +519,63 @@ function dynamicProgramming(matrix) {
     const totalMasks = 1 << n;
 
     const dp = new Map();
-
     const parent = new Map();
 
     const steps = [];
-
     const dpTable = [];
-
     const finalCalculations = [];
 
     function getKey(mask, last) {
-
         return mask + "_" + last;
-
     }
 
-    // Base cases
+    // ======================================
+    // BASE CASES
+    // ======================================
 
     for (let i = 1; i <= n; i++) {
 
         const mask = 1 << (i - 1);
-
         const key = getKey(mask, i);
 
         dp.set(key, matrix[0][i]);
-
         parent.set(key, 0);
+
+        const customerName = getRouteNames([i])[0];
 
         dpTable.push({
 
-            subset: "{" + getRouteNames([i])[0] + "}",
-
+            subset: "{" + customerName + "}",
             current: i,
-
             previous: 0,
 
             calculation:
                 "Restaurant → " +
-                getRouteNames([i])[0] +
+                customerName +
                 " = " + matrix[0][i].toFixed(2),
 
-            cost: matrix[0][i]
+            cost: matrix[0][i],
+            status: "Base Case"
+
+        });
+
+        steps.push({
+
+            route: [0, i],
+            distance: matrix[0][i],
+
+            calculation:
+                matrix[0][i].toFixed(2),
+
+            status: "Base Case"
 
         });
 
     }
 
-    // Calculate all subsets
+    // ======================================
+    // CALCULATE ALL DP STATES
+    // ======================================
 
     for (let mask = 1; mask < totalMasks; mask++) {
 
@@ -584,11 +594,10 @@ function dynamicProgramming(matrix) {
             }
 
             let minimumCost = Infinity;
-
             let bestPrevious = -1;
-
             let calculation = "";
 
+            // Try all possible previous customers
             for (let previous = 1; previous <= n; previous++) {
 
                 const previousBit = 1 << (previous - 1);
@@ -607,7 +616,6 @@ function dynamicProgramming(matrix) {
                 if (candidate < minimumCost) {
 
                     minimumCost = candidate;
-
                     bestPrevious = previous;
 
                     calculation =
@@ -624,8 +632,11 @@ function dynamicProgramming(matrix) {
             const key = getKey(mask, last);
 
             dp.set(key, minimumCost);
-
             parent.set(key, bestPrevious);
+
+            // ======================================
+            // GET SUBSET CUSTOMER NAMES
+            // ======================================
 
             const subsetNames = [];
 
@@ -641,6 +652,36 @@ function dynamicProgramming(matrix) {
 
             }
 
+            // ======================================
+            // RECONSTRUCT ACTUAL PARTIAL ROUTE
+            // ======================================
+
+            let partialRoute = [];
+
+            let tempMask = mask;
+            let tempLast = last;
+
+            while (tempLast !== 0 && tempLast !== -1) {
+
+                partialRoute.push(tempLast);
+
+                const previous = parent.get(
+                    getKey(tempMask, tempLast)
+                );
+
+                tempMask ^= 1 << (tempLast - 1);
+
+                tempLast = previous;
+
+            }
+
+            partialRoute.reverse();
+            partialRoute.unshift(0);
+
+            // ======================================
+            // STORE DP TABLE
+            // ======================================
+
             dpTable.push({
 
                 subset: "{" + subsetNames.join(", ") + "}",
@@ -651,17 +692,21 @@ function dynamicProgramming(matrix) {
 
                 calculation: calculation,
 
-                cost: minimumCost
+                cost: minimumCost,
+
+                status: "State Calculated"
 
             });
+
+            // ======================================
+            // STORE INTERMEDIATE RESULT
+            // ======================================
 
             if (steps.length < 100) {
 
                 steps.push({
 
-                    route: [0, ...subsetNames.map(name =>
-                        getCustomerNumber(name)
-                    )],
+                    route: [...partialRoute],
 
                     distance: minimumCost,
 
@@ -680,12 +725,13 @@ function dynamicProgramming(matrix) {
 
     }
 
-    // Find final minimum distance
+    // ======================================
+    // FIND FINAL MINIMUM ROUTE COST
+    // ======================================
 
     const fullMask = totalMasks - 1;
 
     let bestDistance = Infinity;
-
     let bestLast = -1;
 
     for (let last = 1; last <= n; last++) {
@@ -715,19 +761,19 @@ function dynamicProgramming(matrix) {
         if (totalCost < bestDistance) {
 
             bestDistance = totalCost;
-
             bestLast = last;
 
         }
 
     }
 
-    // Reconstruct optimal route
+    // ======================================
+    // RECONSTRUCT FINAL OPTIMAL ROUTE
+    // ======================================
 
     let route = [];
 
     let mask = fullMask;
-
     let last = bestLast;
 
     while (last !== 0 && last !== -1) {
@@ -747,6 +793,32 @@ function dynamicProgramming(matrix) {
     route.reverse();
 
     route = [0, ...route, 0];
+
+    // ======================================
+    // FINAL ROUTE CALCULATION
+    // ======================================
+
+    const finalCalculation = route
+        .slice(0, -1)
+        .map((node, index) =>
+            matrix[node][route[index + 1]].toFixed(2)
+        )
+        .join(" + ");
+
+    steps.push({
+
+        route: [...route],
+
+        distance: bestDistance,
+
+        calculation:
+            finalCalculation +
+            " = " +
+            bestDistance.toFixed(2),
+
+        status: "Optimal Route 🏆"
+
+    });
 
     const endTime = performance.now();
 
@@ -773,7 +845,9 @@ function dynamicProgramming(matrix) {
 }
 
 
-// Helper for DP intermediate route display
+// ======================================
+// HELPER: GET CUSTOMER NUMBER
+// ======================================
 
 function getCustomerNumber(name) {
 
@@ -786,7 +860,6 @@ function getCustomerNumber(name) {
     return letter.charCodeAt(0) - 64;
 
 }
-
 
 // ======================================================
 // ALGORITHM 4: DIVIDE AND CONQUER
